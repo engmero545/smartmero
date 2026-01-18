@@ -2,105 +2,51 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>منصة المهندسة أميرة - الحل بالذكاء الاصطناعي</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة المهندسة أميرة الذكية</title>
     <style>
-        body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; text-align: center; padding: 20px; }
-        .card { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); display: inline-block; width: 95%; max-width: 600px; }
-        h1 { color: #2c3e50; font-size: 24px; }
-        textarea { width: 90%; padding: 15px; border: 2px solid #eee; border-radius: 10px; margin-bottom: 10px; resize: none; }
-        .camera-section { margin: 15px 0; border: 2px dashed #3498db; padding: 10px; border-radius: 10px; background: #ebf5fb; }
-        button { background: #2ecc71; color: white; padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin: 5px; }
-        .btn-camera { background: #3498db; }
-        #preview { width: 100%; max-width: 300px; display: none; margin: 10px auto; border-radius: 10px; }
-        #result { margin-top: 25px; text-align: right; padding: 15px; background: #f9f9f9; border-right: 5px solid #2ecc71; display: none; }
-        footer { margin-top: 30px; font-size: 13px; color: #7f8c8d; }
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 90%; max-width: 400px; text-align: center; }
+        h1 { color: #2c3e50; font-size: 22px; }
+        textarea { width: 100%; height: 100px; padding: 10px; border: 2px solid #ddd; border-radius: 10px; margin: 15px 0; box-sizing: border-box; resize: none; }
+        button { background-color: #27ae60; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 16px; width: 100%; }
+        #result { margin-top: 20px; padding: 15px; background: #e8f5e9; border-radius: 10px; color: #2e7d32; display: none; text-align: right; line-height: 1.6; }
     </style>
 </head>
 <body>
-
-<div class="card">
-    <h1>مصور المسائل الذكي 📸</h1>
-    <p>بإشراف المهندسة أميرة | Eng. Ameira</p>
-
-    <div class="camera-section">
-        <p>صور المسألة أو اختر صورة من جهازك:</p>
-        <input type="file" id="imageInput" accept="image/*" capture="environment" style="display: none;" onchange="previewImage(event)">
-        <button class="btn-camera" onclick="document.getElementById('imageInput').click()">فتح الكاميرا / اختيار صورة</button>
-        <img id="preview">
+    <div class="container">
+        <h1>📸 مصور المسائل الذكي</h1>
+        <p>بإشراف المهندسة أميرة</p>
+        <textarea id="userInput" placeholder="اكتب المسألة هنا (مثلاً: 5+5)"></textarea>
+        <button onclick="askGemini()">حل الآن ✨</button>
+        <div id="result" id="responseBox"></div>
     </div>
 
-    <textarea id="problem" rows="3" placeholder="أو اكتب المسألة هنا..."></textarea>
-    <br>
-    <button id="solveBtn" onclick="solve()">حل الآن ✨</button>
+    <script>
+        async function askGemini() {
+            const prompt = document.getElementById('userInput').value;
+            const resBox = document.getElementById('result');
+            // ضعي مفتاحك الجديد هنا بدقة
+            const myKey = "AIzaSyAdje4lQzborD8iG0Q_Am_k0ezTIPiTUXE"; 
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${myKey}`;
 
-    <div id="result"></div>
+            if(!prompt) return alert("اكتبي شيئاً أولاً يا هندسة!");
 
-    <footer>تم التطوير بواسطة المهندسة أميرة</footer>
-</div>
+            resBox.style.display = "block";
+            resBox.innerHTML = "جاري التفكير... 🧠";
 
-<script>
-    let base64Image = "";
-
-    function previewImage(event) {
-        const file = event.target.files[0];
-        const reader = new FileReader();
-        reader.onload = function() {
-            const img = document.getElementById('preview');
-            img.src = reader.result;
-            img.style.display = "block";
-            base64Image = reader.result.split(',')[1]; // تحويل الصورة لكود يفهمه الذكاء الاصطناعي
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                });
+                const data = await response.json();
+                resBox.innerHTML = data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                resBox.innerHTML = "عذراً، تأكدي من تفعيل المفتاح في Google Cloud.";
+            }
         }
-        reader.readAsDataURL(file);
-    }
-
-    async function solve() {
-        const p = document.getElementById('problem').value;
-        const resDiv = document.getElementById('result');
-        const btn = document.getElementById('solveBtn');
-        
-        resDiv.style.display = "block";
-        resDiv.innerHTML = "جاري التحليل... انتظر قليلاً ";
-        btn.disabled = true;
-
-const apiKey = "AIzaSyAdje4lQzborD8iG0Q_Am_k0ezTIPiTUXE";
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-
-        let promptText = p || "حل هذه المسألة الموجودة في الصورة بالتفصيل للطلاب.";
-        
-        let bodyContent = {
-            contents: [{
-                parts: [
-                    { text: promptText }
-                ]
-            }]
-        };
-
-        // إذا وجدت صورة، نضيفها للطلب المرسل لجوجل
-        if (base64Image) {
-            bodyContent.contents[0].parts.push({
-                inline_data: { mime_type: "image/jpeg", data: base64Image }
-            });
-        }
-
-        try {
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(bodyContent)
-            });
-
-            const data = await response.json();
-            const output = data.candidates[0].content.parts[0].text;
-            resDiv.innerHTML = "<h3>الحل المقترح:</h3>" + output.replace(/\n/g, "<br>");
-        } catch (error) {
-            resDiv.innerHTML = "حدث خطأ. تأكد من إعدادات المفتاح والإنترنت.";
-        } finally {
-            btn.disabled = false;
-        }
-    }
-</script>
-
+    </script>
 </body>
-
 </html>
-
